@@ -12,25 +12,32 @@ pipeline {
             }
         }
 
-        stage('2. Build Docker Image') {
+        stage('2. Delete Old Pod & Clean Minikube Image') {
             steps {
-                sh 'docker build -t ${IMAGE_NAME} .'
+                sh '''
+                kubectl delete pod ecom-pod --ignore-not-found=true
+                minikube image rm ${IMAGE_NAME} || true
+                '''
             }
         }
 
-        stage('3. Load Image into Minikube') {
+        stage('3. Build Fresh Docker Image') {
+            steps {
+                sh 'docker build --no-cache -t ${IMAGE_NAME} .'
+            }
+        }
+
+        stage('4. Load Image into Minikube') {
             steps {
                 sh 'minikube image load ${IMAGE_NAME}'
             }
         }
 
-        stage('4. Deploy to Minikube') {
+        stage('5. Deploy & Wait for Pod') {
             steps {
                 sh '''
-                kubectl delete pod ecom-pod
                 kubectl apply -f ecom-k8s.yaml
                 kubectl wait --for=condition=Ready pod/ecom-pod --timeout=120s
-                kubectl port-forward --address 0.0.0.0 svc/ecom-service 30090:80 &
                 '''
             }
         }
@@ -38,10 +45,10 @@ pipeline {
 
     post {
         success {
-            echo 'CI/CD Pipeline succeeded! App built and deployed to Minikube.'
+            echo 'Build succeeded! Old pod/image cleaned and fresh fdp-ecom:v1 deployed to Minikube.'
         }
         failure {
-            echo 'Pipeline failed. Check the Jenkins console logs.'
+            echo 'Pipeline failed. Check the Jenkins console output.'
         }
     }
 }
