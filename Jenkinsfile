@@ -27,7 +27,7 @@ pipeline {
         stage('4. Deploy to Minikube') {
             steps {
                 sh '''
-                kubectl apply -f k8s-deploy.yaml
+                kubectl apply -f ecom-k8s.yaml
                 kubectl rollout status deployment/ecom-deployment
                 '''
             }
