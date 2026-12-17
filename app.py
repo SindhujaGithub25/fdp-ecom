@@ -44,6 +44,8 @@ class EcomHandler(BaseHTTPRequestHandler):
           <h3>Shopping Cart ({len(CART)} items) — Total: ${total}</h3>
           <ul>{cart_list}</ul>
           <a href="/clear">Clear Cart</a>
+          <hr>
+          <buttton>Pay now</button>
         </body>
         </html>
         """
