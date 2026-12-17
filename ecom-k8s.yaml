@@ -8,7 +8,7 @@ spec:
   containers:
     - name: ecom-container
       image: fdp-ecom:v1
-      imagePullPolicy: Always
+      imagePullPolicy: Never
       ports:
         - containerPort: 8000
 ---
